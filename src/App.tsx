@@ -9,6 +9,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { DeepSeaBackground } from "./components/DeepSeaBackground";
 import { DepthMeter } from "./components/DepthMeter";
 import { DiveChart } from "./components/DiveChart";
 import {
@@ -30,7 +31,7 @@ import {
 import { useTheme } from "./theme";
 
 export default function App() {
-  const { theme, toggleKind } = useTheme();
+  const { theme } = useTheme();
   const prompts = useMemo<Prompt[]>(() => buildPrompts(), []);
   const today = useMemo(() => todayInfo(), []);
 
@@ -196,12 +197,14 @@ export default function App() {
     border: `1px solid ${theme.border.default}`,
     borderRadius: 16,
     padding: 20,
-    background: theme.bg.base,
+    background: theme.bg.panel,
+    backdropFilter: "blur(8px)",
+    boxShadow: "0 4px 24px rgba(2, 6, 16, 0.45)",
   };
   const btn = (primary: boolean, disabled = false): CSSProperties => ({
     ...font,
     cursor: disabled ? "default" : "pointer",
-    border: "none",
+    border: primary ? "none" : `1px solid ${theme.border.default}`,
     borderRadius: 999,
     padding: "10px 18px",
     fontSize: 15,
@@ -224,16 +227,25 @@ export default function App() {
     marginRight: 8,
     flexShrink: 0,
   });
-
-  const themeToggle = (
-    <button
-      type="button"
-      style={{ ...btn(false), padding: "8px 14px", fontSize: 13 }}
-      onClick={toggleKind}
-      aria-label="Toggle light and dark mode"
-    >
-      {theme.kind === "dark" ? "Light mode" : "Dark mode"}
-    </button>
+  const shell = (children: ReactNode, diveDepth = 0): ReactNode => (
+    <>
+      <DeepSeaBackground depth={diveDepth} />
+      <div
+        style={{
+          ...font,
+          position: "relative",
+          zIndex: 1,
+          color: theme.text.primary,
+          background: "transparent",
+          padding: "24px 16px",
+          maxWidth: 820,
+          margin: "0 auto",
+          minHeight: "100vh",
+        }}
+      >
+        {children}
+      </div>
+    </>
   );
 
   const tierLegend = (): ReactNode => (
@@ -352,49 +364,30 @@ export default function App() {
 
   const header = (
     <div style={{ marginBottom: 18 }}>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-          gap: 12,
-          flexWrap: "wrap",
-        }}
-      >
-        <div style={{ flex: 1, minWidth: 220 }}>
-          <div
-            style={{
-              fontSize: 30,
-              lineHeight: "36px",
-              fontWeight: theme.weight.semibold,
-              letterSpacing: "-0.01em",
-            }}
-          >
-            lobster: one in a thouSAND
-          </div>
-          <div style={{ ...muted, marginTop: 4 }}>
-            Name the rarest answer you can and sink your lobster to the 7,000m
-            sandy trench. No clock. Take your time.
-          </div>
+      <div style={{ flex: 1, minWidth: 220 }}>
+        <div
+          style={{
+            fontSize: 30,
+            lineHeight: "36px",
+            fontWeight: theme.weight.semibold,
+            letterSpacing: "-0.01em",
+            color: theme.fill.accent,
+            textShadow: "0 0 24px rgba(215, 64, 43, 0.35)",
+          }}
+        >
+          lobster: one in a thouSAND
         </div>
-        {themeToggle}
+        <div style={{ ...muted, marginTop: 4 }}>
+          Name the rarest answer you can and sink your lobster to the 7,000m
+          sandy trench. No clock. Take your time.
+        </div>
       </div>
     </div>
   );
 
   if (screen === "start") {
-    return (
-      <div
-        style={{
-          ...font,
-          color: theme.text.primary,
-          background: theme.bg.base,
-          padding: "24px 16px",
-          maxWidth: 820,
-          margin: "0 auto",
-          minHeight: "100vh",
-        }}
-      >
+    return shell(
+      <>
         {header}
         <div
           style={{
@@ -405,7 +398,7 @@ export default function App() {
           }}
         >
           <div style={{ width: 130, flexShrink: 0 }}>
-            <DepthMeter depth={0} kind={theme.kind} />
+            <DepthMeter depth={0} />
           </div>
           <div style={{ ...panel, flex: 1, minWidth: 260 }}>
             <div
@@ -452,24 +445,15 @@ export default function App() {
           </div>
         </div>
         {showHelp ? helpPanel() : null}
-      </div>
+      </>,
+      0,
     );
   }
 
   if (screen === "recap") {
     const zone = zoneFor(depth);
-    return (
-      <div
-        style={{
-          ...font,
-          color: theme.text.primary,
-          background: theme.bg.base,
-          padding: "24px 16px",
-          maxWidth: 820,
-          margin: "0 auto",
-          minHeight: "100vh",
-        }}
-      >
+    return shell(
+      <>
         {header}
         <div style={{ ...panel, marginBottom: 16 }}>
           <div style={{ ...muted, fontSize: 13 }}>
@@ -531,7 +515,7 @@ export default function App() {
             </div>
           </div>
           <div style={{ color: theme.text.secondary }}>
-            <DiveChart results={results} kind={theme.kind} />
+            <DiveChart results={results} />
           </div>
           <div
             style={{
@@ -646,7 +630,8 @@ export default function App() {
             );
           })}
         </div>
-      </div>
+      </>,
+      depth,
     );
   }
 
@@ -656,18 +641,8 @@ export default function App() {
   const lastTier =
     lastResult && lastResult.tier >= 0 ? TIERS[lastResult.tier] : null;
 
-  return (
-    <div
-      style={{
-        ...font,
-        color: theme.text.primary,
-        background: theme.bg.base,
-        padding: "24px 16px",
-        maxWidth: 820,
-        margin: "0 auto",
-        minHeight: "100vh",
-      }}
-    >
+  return shell(
+    <>
       {header}
       <div
         style={{
@@ -678,7 +653,7 @@ export default function App() {
         }}
       >
         <div style={{ width: 130, flexShrink: 0 }}>
-          <DepthMeter depth={depth} kind={theme.kind} />
+          <DepthMeter depth={depth} />
           <div style={{ textAlign: "center", marginTop: 8 }}>
             <div style={{ fontSize: 18, fontWeight: theme.weight.semibold }}>
               {fmtM(depth)}
@@ -765,9 +740,10 @@ export default function App() {
                       padding: "11px 14px",
                       borderRadius: 12,
                       border: `1px solid ${theme.border.strong}`,
-                      background: theme.bg.base,
+                      background: theme.bg.subtle,
                       color: theme.text.primary,
                       outline: "none",
+                      boxShadow: `0 0 0 3px rgba(77, 227, 255, 0.12)`,
                     }}
                   />
                   <button
@@ -891,6 +867,7 @@ export default function App() {
           {showHelp ? helpPanel() : null}
         </div>
       </div>
-    </div>
+    </>,
+    depth,
   );
 }

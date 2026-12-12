@@ -1,20 +1,19 @@
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
-  useState,
   type ReactNode,
 } from "react";
 
-export type ThemeKind = "light" | "dark";
+export type ThemeKind = "dark";
 
 export type Theme = {
   kind: ThemeKind;
   bg: {
     base: string;
     subtle: string;
+    panel: string;
   };
   text: {
     primary: string;
@@ -29,6 +28,7 @@ export type Theme = {
   fill: {
     primary: string;
     secondary: string;
+    accent: string;
   };
   dataviz: {
     other: string;
@@ -43,62 +43,31 @@ export type Theme = {
   };
 };
 
-const lightTheme: Theme = {
-  kind: "light",
-  bg: {
-    base: "#FFFFFF",
-    subtle: "#F4F6F8",
-  },
-  text: {
-    primary: "#111827",
-    secondary: "#6B7280",
-    onPrimary: "#FFFFFF",
-    warning: "#B45309",
-  },
-  border: {
-    default: "#E5E7EB",
-    strong: "#D1D5DB",
-  },
-  fill: {
-    primary: "#0B5FFF",
-    secondary: "#EEF2F7",
-  },
-  dataviz: {
-    other: "#8A8F98",
-  },
-  font: {
-    family:
-      '"IBM Plex Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
-  },
-  weight: {
-    regular: 400,
-    medium: 500,
-    semibold: 600,
-  },
-};
-
-const darkTheme: Theme = {
+/** Krillion-inspired abyssal dark theme — the sole theme of the app. */
+export const darkTheme: Theme = {
   kind: "dark",
   bg: {
-    base: "#0B1220",
-    subtle: "#141C2B",
+    base: "#050a14",
+    subtle: "#0d1830",
+    panel: "rgba(8, 24, 46, 0.92)",
   },
   text: {
-    primary: "#F3F4F6",
-    secondary: "#9CA3AF",
-    onPrimary: "#FFFFFF",
-    warning: "#FBBF24",
+    primary: "#e8f1ff",
+    secondary: "#7d93b8",
+    onPrimary: "#050a14",
+    warning: "#ffd166",
   },
   border: {
-    default: "#243044",
-    strong: "#334155",
+    default: "rgba(125, 147, 184, 0.28)",
+    strong: "rgba(77, 227, 255, 0.35)",
   },
   fill: {
-    primary: "#3B82F6",
-    secondary: "#1A2436",
+    primary: "#4de3ff",
+    secondary: "rgba(13, 24, 48, 0.95)",
+    accent: "#D7402B",
   },
   dataviz: {
-    other: "#8A8F98",
+    other: "#8fa3c4",
   },
   font: {
     family:
@@ -110,61 +79,24 @@ const darkTheme: Theme = {
     semibold: 600,
   },
 };
-
-type ThemePreference = "system" | "light" | "dark";
 
 type ThemeContextValue = {
   theme: Theme;
-  preference: ThemePreference;
-  setPreference: (pref: ThemePreference) => void;
-  toggleKind: () => void;
 };
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-function systemKind(): ThemeKind {
-  if (typeof window === "undefined" || !window.matchMedia) return "light";
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
-}
-
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [preference, setPreference] = useState<ThemePreference>("system");
-  const [system, setSystem] = useState<ThemeKind>(systemKind);
+  const theme = useMemo(() => darkTheme, []);
 
   useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => setSystem(mq.matches ? "dark" : "light");
-    onChange();
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
-  const kind: ThemeKind =
-    preference === "system" ? system : preference === "dark" ? "dark" : "light";
-
-  const theme = useMemo(() => (kind === "dark" ? darkTheme : lightTheme), [kind]);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = kind;
-    document.documentElement.style.colorScheme = kind;
+    document.documentElement.dataset.theme = "dark";
+    document.documentElement.style.colorScheme = "dark";
     document.body.style.background = theme.bg.base;
     document.body.style.color = theme.text.primary;
-  }, [kind, theme]);
+  }, [theme]);
 
-  const toggleKind = useCallback(() => {
-    setPreference((prev) => {
-      const current = prev === "system" ? system : prev;
-      return current === "dark" ? "light" : "dark";
-    });
-  }, [system]);
-
-  const value = useMemo(
-    () => ({ theme, preference, setPreference, toggleKind }),
-    [theme, preference, toggleKind],
-  );
+  const value = useMemo(() => ({ theme }), [theme]);
 
   return (
     <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>

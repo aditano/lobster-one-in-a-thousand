@@ -49,8 +49,7 @@ export function Lobster({ scale = 1 }: { scale?: number }) {
   );
 }
 
-export function oceanStops(kind: "light" | "dark"): string[] {
-  return kind === "dark"
-    ? ["#2C7FB0", "#16507E", "#0B2D4F", "#061A30", "#030C18"]
-    : ["#8FDCF5", "#3F9FD3", "#1C5F98", "#0E3463", "#071A36"];
+/** Abyssal ocean gradient stops for depth meter / dive chart. */
+export function oceanStops(): string[] {
+  return ["#1C7CBC", "#0A2C54", "#071223", "#050c18", "#020409"];
 }
