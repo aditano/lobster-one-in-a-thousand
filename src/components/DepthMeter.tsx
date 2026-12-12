@@ -1,13 +1,12 @@
 import { fmtM } from "../game/scoring";
-import type { ThemeKind } from "../theme";
 import { Lobster, oceanStops } from "./Lobster";
 
-export function DepthMeter({ depth, kind }: { depth: number; kind: ThemeKind }) {
+export function DepthMeter({ depth }: { depth: number }) {
   const top = 14;
   const span = 380;
   const y = top + (Math.min(depth, 7000) / 7000) * span;
-  const stops = oceanStops(kind);
-  const sand = kind === "dark" ? "#9C7F4C" : "#DDBB7C";
+  const stops = oceanStops();
+  const sand = "#9C7F4C";
   return (
     <svg
       viewBox="0 0 130 440"
@@ -41,11 +40,11 @@ export function DepthMeter({ depth, kind }: { depth: number; kind: ThemeKind }) 
               y1={yy}
               x2={18}
               y2={yy}
-              stroke="#FFFFFF"
+              stroke="#4de3ff"
               strokeOpacity={0.55}
               strokeWidth={1}
             />
-            <text x={21} y={yy + 3.5} fontSize={9} fill="#FFFFFF" fillOpacity={0.8}>
+            <text x={21} y={yy + 3.5} fontSize={9} fill="#e8f1ff" fillOpacity={0.8}>
               {m === 0 ? "0m" : `${m / 1000}k`}
             </text>
           </g>
@@ -64,8 +63,8 @@ export function DepthMeter({ depth, kind }: { depth: number; kind: ThemeKind }) 
           cy={b[1]}
           r={b[2]}
           fill="none"
-          stroke="#FFFFFF"
-          strokeOpacity={0.45}
+          stroke="#4de3ff"
+          strokeOpacity={0.4}
         />
       ))}
       <g

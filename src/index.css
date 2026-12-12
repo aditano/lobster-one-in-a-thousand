@@ -11,9 +11,15 @@ body,
   min-height: 100%;
 }
 
+html {
+  color-scheme: dark;
+}
+
 body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background: #050a14;
+  color: #e8f1ff;
 }
 
 button,
@@ -27,4 +33,231 @@ details summary {
 
 details summary::-webkit-details-marker {
   display: none;
+}
+
+/* ─── Deep-sea atmosphere (Krillion-inspired) ─── */
+
+.deep-sea-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.deep-sea-bg__gradient {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      #0d1e38 0%,
+      #0a1729 18%,
+      #0c1a2f 28%,
+      #071223 42%,
+      #050c18 58%,
+      #030710 78%,
+      #020409 100%
+    );
+  /* Subtly deepen as dive depth rises (driven by --sea-deepen 0→1). */
+  filter: brightness(calc(1 - var(--sea-deepen, 0) * 0.22))
+    saturate(calc(1 + var(--sea-deepen, 0) * 0.15));
+  transition: filter 900ms ease;
+}
+
+.deep-sea-bg__rays {
+  position: absolute;
+  inset: -10% 0 auto;
+  height: 60%;
+  background:
+    radial-gradient(ellipse 48% 80% at 50% -12%, rgba(77, 227, 255, 0.28), transparent 72%),
+    radial-gradient(ellipse 14% 70% at 22% 0%, rgba(200, 235, 255, 0.16), transparent 70%),
+    radial-gradient(ellipse 12% 65% at 38% 0%, rgba(180, 230, 255, 0.12), transparent 72%),
+    radial-gradient(ellipse 13% 68% at 62% 0%, rgba(180, 230, 255, 0.11), transparent 72%),
+    radial-gradient(ellipse 15% 66% at 78% 0%, rgba(200, 235, 255, 0.14), transparent 70%),
+    radial-gradient(ellipse 9% 50% at 50% 0%, rgba(255, 255, 255, 0.1), transparent 75%);
+  opacity: calc(1 - var(--sea-deepen, 0) * 0.6);
+  transition: opacity 900ms ease;
+  mix-blend-mode: screen;
+}
+
+.deep-sea-bg__caustics {
+  position: absolute;
+  inset: 0;
+  height: 45%;
+  background:
+    radial-gradient(ellipse 90% 50% at 18% 6%, rgba(77, 227, 255, 0.14), transparent 55%),
+    radial-gradient(ellipse 70% 45% at 72% 10%, rgba(143, 200, 255, 0.12), transparent 58%),
+    radial-gradient(ellipse 50% 35% at 48% 4%, rgba(220, 245, 255, 0.1), transparent 60%);
+  animation: deep-sea-caustic 18s ease-in-out infinite alternate;
+  opacity: calc(1 - var(--sea-deepen, 0) * 0.65);
+  mix-blend-mode: soft-light;
+}
+
+.deep-sea-bg__grid {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(77, 227, 255, 0.055) 0 1px,
+      transparent 1px 48px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(77, 227, 255, 0.045) 0 1px,
+      transparent 1px 72px
+    );
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.7), transparent 88%);
+}
+
+.deep-sea-bg__depth-ticks {
+  position: absolute;
+  top: 8%;
+  bottom: 8%;
+  right: 10px;
+  width: 42px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: rgba(77, 227, 255, 0.35);
+}
+
+.deep-sea-bg__tick {
+  position: absolute;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transform: translateY(-50%);
+}
+
+.deep-sea-bg__tick i {
+  display: block;
+  width: 10px;
+  height: 1px;
+  background: rgba(77, 227, 255, 0.4);
+}
+
+.deep-sea-bg__life {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: calc(0.7 + var(--sea-deepen, 0) * 0.3);
+}
+
+.deep-sea-bg__snow,
+.deep-sea-bg__bubbles {
+  position: absolute;
+  inset: 0;
+}
+
+.deep-sea-bg__flake {
+  position: absolute;
+  bottom: -4%;
+  border-radius: 50%;
+  background: rgba(200, 230, 255, 0.85);
+  animation-name: deep-sea-snow;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.deep-sea-bg__bubble {
+  position: absolute;
+  bottom: -6%;
+  border-radius: 50%;
+  border: 1px solid rgba(200, 235, 255, 0.35);
+  background: rgba(77, 227, 255, 0.06);
+  animation-name: deep-sea-bubble;
+  animation-timing-function: ease-in;
+  animation-iteration-count: infinite;
+}
+
+.deep-sea-bg__vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 40%, transparent 40%, rgba(2, 6, 16, 0.55) 100%);
+}
+
+@keyframes deep-sea-caustic {
+  from {
+    transform: translate3d(-1.5%, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(1.5%, 1%, 0) scale(1.03);
+  }
+}
+
+@keyframes deep-sea-snow {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(12px, -110vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes deep-sea-bubble {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(18px, -115vh, 0) scale(1.2);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deep-sea-bg__caustics,
+  .deep-sea-bg__flake,
+  .deep-sea-bg__bubble {
+    animation: none !important;
+  }
+
+  .deep-sea-bg__flake,
+  .deep-sea-bg__bubble {
+    opacity: 0.25;
+    bottom: auto;
+    top: 20%;
+  }
+
+  .deep-sea-bg__flake:nth-child(odd),
+  .deep-sea-bg__bubble:nth-child(odd) {
+    top: 45%;
+  }
+
+  .deep-sea-bg__flake:nth-child(3n),
+  .deep-sea-bg__bubble:nth-child(3n) {
+    top: 70%;
+  }
+
+  .deep-sea-bg__gradient {
+    transition: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .deep-sea-bg__depth-ticks {
+    display: none;
+  }
+
+  .deep-sea-bg__snow .deep-sea-bg__flake:nth-child(n + 16),
+  .deep-sea-bg__bubbles .deep-sea-bg__bubble:nth-child(n + 6) {
+    display: none;
+  }
 }

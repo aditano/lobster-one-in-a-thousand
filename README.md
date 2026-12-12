@@ -4,6 +4,8 @@ Live demo: [https://aditano.github.io/lobster-one-in-a-thousand/](https://aditan
 
 A Krillion-style rarity trivia dive. Each round asks seven prompts. Type an answer from the sandbank, and the rarer it is, the deeper your lobster sinks. There is **no clock and no timer**. Take your time.
 
+The app is **dark mode only**, with a deep-sea atmosphere inspired by [Krillion](https://krillion.cc): abyssal navy gradients, surface light rays, sonar grid ticks, marine snow, and cyan / lobster-coral accents.
+
 ## How it works
 
 - **6 rarity tiers**: Plankton (10), Too Clever (15), Schooler (30), Rare (60), Deep Cut (85), One in a thouSAND (100)

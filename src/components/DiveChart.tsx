@@ -1,14 +1,7 @@
 import { TIERS, type Result } from "../data/prompts";
-import type { ThemeKind } from "../theme";
 import { Lobster, oceanStops } from "./Lobster";
 
-export function DiveChart({
-  results,
-  kind,
-}: {
-  results: Result[];
-  kind: ThemeKind;
-}) {
+export function DiveChart({ results }: { results: Result[] }) {
   const x0 = 56;
   const x1 = 620;
   const yTop = 24;
@@ -28,8 +21,8 @@ export function DiveChart({
   for (let i = 1; i < pts.length; i++) {
     d += ` L ${pts[i].x} ${pts[i - 1].y} L ${pts[i].x} ${pts[i].y}`;
   }
-  const stops = oceanStops(kind);
-  const sand = kind === "dark" ? "#9C7F4C" : "#DDBB7C";
+  const stops = oceanStops();
+  const sand = "#9C7F4C";
   const last = pts[pts.length - 1];
   return (
     <svg
@@ -62,7 +55,7 @@ export function DiveChart({
             y1={yFor(m)}
             x2={630}
             y2={yFor(m)}
-            stroke="#FFFFFF"
+            stroke="#4de3ff"
             strokeOpacity={0.12}
           />
           <text
@@ -70,8 +63,8 @@ export function DiveChart({
             y={yFor(m) + 3.5}
             fontSize={10}
             textAnchor="end"
-            fill="currentColor"
-            fillOpacity={0.6}
+            fill="#7d93b8"
+            fillOpacity={0.9}
           >
             {m === 0 ? "0" : `${m / 1000}k`}
           </text>
@@ -80,7 +73,7 @@ export function DiveChart({
       <path
         d={d}
         fill="none"
-        stroke="#FFFFFF"
+        stroke="#e8f1ff"
         strokeOpacity={0.85}
         strokeWidth={2.5}
         strokeLinejoin="round"
@@ -95,7 +88,7 @@ export function DiveChart({
             stroke="#FFFFFF"
             strokeWidth={2}
           />
-          <text x={p.x} y={262} fontSize={10} textAnchor="middle" fill="#3B2E14">
+          <text x={p.x} y={262} fontSize={10} textAnchor="middle" fill="#cfe3ff">
             {`P${i + 1}`}
           </text>
         </g>
